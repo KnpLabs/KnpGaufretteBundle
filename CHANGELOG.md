@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/KnpLabs/KnpGaufretteBundle/compare/v1.0.0...v1.1.0) (2026-12-02)
+
+
+### Features
+
+* autowire filesystems by argument name ([cf69364](https://github.com/KnpLabs/KnpGaufretteBundle/commit/cf693643aac40022f31ab59bb0892ba152865066)), closes [#276](https://github.com/KnpLabs/KnpGaufretteBundle/issues/276)
+
 ## [1.0.0](https://github.com/KnpLabs/KnpGaufretteBundle/compare/v0.10.0...v1.0.0) (2026-07-24)
 
 
