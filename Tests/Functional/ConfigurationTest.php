@@ -13,7 +13,8 @@ class ConfigurationTest extends TestCase
 
     public function setUp(): void
     {
-        $this->cacheDir = __DIR__.'/Resources/cache';
+        $this->kernel = new TestKernel('test', false);
+        $this->cacheDir = $this->kernel->getCacheDir();
         if (file_exists($this->cacheDir)) {
             $filesystem = new Filesystem();
             $filesystem->remove($this->cacheDir);
@@ -21,7 +22,6 @@ class ConfigurationTest extends TestCase
 
         mkdir($this->cacheDir, 0777, true);
 
-        $this->kernel = new TestKernel('test', false);
         $this->kernel->boot();
     }
 
@@ -40,6 +40,16 @@ class ConfigurationTest extends TestCase
     public function shouldAllowForFilesystemAlias()
     {
         $this->assertInstanceOf(\Gaufrette\Filesystem::class, $this->kernel->getContainer()->get('foo_filesystem'));
+    }
+
+    public function testAutowiresFilesystemsByName(): void
+    {
+        $container = $this->kernel->getContainer();
+        $consumer = $container->get(AutowiringConsumer::class);
+        $map = $container->get('knp_gaufrette.filesystem_map');
+
+        $this->assertSame($map->get('foo'), $consumer->fooFilesystem);
+        $this->assertSame($map->get('product_images'), $consumer->productImagesFilesystem);
     }
 
     /**
