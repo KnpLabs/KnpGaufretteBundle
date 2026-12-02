@@ -103,6 +103,27 @@ Each defined filesystem must have an `adapter` with its value set to an adapter'
 The filesystem defined above will result in a service with id `gaufrette.bar_filesystem`.
 The `alias` parameter allows us to define an alias for it (`foo_filesystem` in this case).
 
+### Autowiring filesystems
+
+To inject a filesystem into an autowired service, declare the constructor parameter as
+`Gaufrette\FilesystemInterface`. Use the filesystem key in camel case followed by `Filesystem`
+as the parameter name. For example, a filesystem configured under
+`knp_gaufrette.filesystems.product_images` is injected into `$productImagesFilesystem`.
+
+```php
+use Gaufrette\FilesystemInterface;
+
+final class ProductImageService
+{
+    private $source;
+
+    public function __construct(FilesystemInterface $productImagesFilesystem)
+    {
+        $this->source = $productImagesFilesystem;
+    }
+}
+```
+
 The filesystem map
 ==================
 
