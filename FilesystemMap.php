@@ -8,13 +8,17 @@ use Gaufrette\FilesystemMapInterface;
 /**
  * Holds references to all declared filesystems
  * and allows to access them through their name.
+ *
+ * @template TKey of array-key = string
+ *
+ * @implements \IteratorAggregate<TKey, FilesystemInterface>
  */
 class FilesystemMap implements \IteratorAggregate, FilesystemMapInterface
 {
     /**
      * Instantiates a new filesystem map.
      *
-     * @param array $maps
+     * @param array<TKey, FilesystemInterface> $maps
      */
     public function __construct(
         /**
@@ -51,6 +55,9 @@ class FilesystemMap implements \IteratorAggregate, FilesystemMapInterface
         return isset($this->maps[$name]);
     }
 
+    /**
+     * @return \ArrayIterator<TKey, FilesystemInterface>
+     */
     public function getIterator(): \Traversable
     {
         return new \ArrayIterator($this->maps);
