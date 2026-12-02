@@ -2,11 +2,13 @@
 
 namespace Knp\Bundle\GaufretteBundle\DependencyInjection;
 
+use Gaufrette\FilesystemInterface;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Alias;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\DependencyInjection\Reference;
@@ -107,6 +109,25 @@ class KnpGaufretteExtension extends Extension
             $container->getDefinition($id)->setPublic(false);
             $container->setAlias($config['alias'], new Alias($id, true));
         }
+
+        $aliasBuilder = new ContainerBuilder();
+        try {
+            $alias = $aliasBuilder->registerAliasForArgument($id, FilesystemInterface::class, $name.'_filesystem');
+        } catch (InvalidArgumentException $exception) {
+            // A filesystem can still be fetched by its key even if Symfony cannot make it an argument name.
+            return new Reference($id);
+        }
+
+        $aliasId = array_search($alias, $aliasBuilder->getAliases(), true);
+        if ($container->hasAlias($aliasId)) {
+            throw new \LogicException(sprintf(
+                'Filesystems "%s" and "%s" share the autowiring alias "%s".',
+                (string) $container->getAlias($aliasId),
+                $id,
+                $aliasId
+            ));
+        }
+        $container->setAlias($aliasId, $alias);
 
         return new Reference($id);
     }

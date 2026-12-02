@@ -103,6 +103,31 @@ Each defined filesystem must have an `adapter` with its value set to an adapter'
 The filesystem defined above will result in a service with id `gaufrette.bar_filesystem`.
 The `alias` parameter allows us to define an alias for it (`foo_filesystem` in this case).
 
+### Autowiring filesystems
+
+To inject a filesystem into an autowired service, type-hint `Gaufrette\FilesystemInterface`.
+The bundle converts the filesystem key to camel case and appends `Filesystem`, so a filesystem
+configured under `knp_gaufrette.filesystems.product_images` has the named alias `productImagesFilesystem`.
+
+With Symfony 5.3 or later, pass that alias to `#[Target]`. The constructor parameter can have
+any name, such as `$source`.
+
+```php
+use Gaufrette\FilesystemInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+
+final class ProductImageService
+{
+    public function __construct(
+        #[Target('productImagesFilesystem')] private FilesystemInterface $source,
+    ) {
+    }
+}
+```
+
+With Symfony 5.1 or 5.2, name the parameter `$productImagesFilesystem` to match the alias.
+Matching by parameter name alone is deprecated as of Symfony 8.1.
+
 The filesystem map
 ==================
 

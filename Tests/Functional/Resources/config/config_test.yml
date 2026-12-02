@@ -5,3 +5,11 @@ knp_gaufrette:
     adapters:
         foo:
             in_memory:  ~
+    filesystems:
+        product_images:
+            adapter: foo
+
+services:
+    Knp\Bundle\GaufretteBundle\Tests\Functional\AutowiringConsumer:
+        autowire: true
+        public: true
